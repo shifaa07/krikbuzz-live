@@ -27,6 +27,12 @@ export interface RateLimitResult {
   retryAfterSec: number;
 }
 
+/**
+ * Checks a sliding-window rate limit for `key`.
+ * Uses a Redis sorted set (`ZREMRANGEBYSCORE` + `ZCARD` + `ZADD`) when Redis is ready,
+ * and falls back to an in-memory fixed-window bucket bounded by `MAX_MEMORY_BUCKETS` (FIFO eviction)
+ * so single-node deployments remain protected without unbounded memory growth.
+ */
 export async function checkRateLimit(
   key: string,
   limit: number,
