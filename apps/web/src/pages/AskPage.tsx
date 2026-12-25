@@ -18,12 +18,27 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
 const SUGGESTED = [
-  'What is the current score and run rate?',
-  'Who is leading the batting right now?',
-  'Which bowler has the best figures?',
-  'What happened on the latest ball?',
-  'What is the current partnership?',
+  'What is a no-ball?',
+  'Explain LBW.',
+  'Who is Virat Kohli?',
+  'What is a free hit?',
+  'Explain the current match situation.',
 ];
+
+function formatCategoryBadge(category?: string | null): string | null {
+  switch (category) {
+    case 'LIVE_MATCH':
+      return 'LIVE MATCH';
+    case 'GENERAL_CRICKET':
+      return 'GENERAL CRICKET';
+    case 'MATCH_AND_CRICKET':
+      return 'MATCH + CRICKET';
+    case 'OUT_OF_SCOPE':
+      return 'OUT OF SCOPE';
+    default:
+      return null;
+  }
+}
 
 export function AskPage() {
   const matchId = 'demo';
@@ -109,13 +124,13 @@ export function AskPage() {
                   Ask the Match
                 </h1>
                 <p className="mt-1 text-xs sm:text-sm text-slate-300">
-                  Answers strictly grounded in persisted MongoDB match facts, scorecards, and ball-by-ball records.
+                  Ask about the live India vs Australia match, cricket rules, players, formats, or tournaments.
                 </p>
               </div>
             </div>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/40 bg-sky-500/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-sky-200">
               <Database className="h-3.5 w-3.5" />
-              Zero Hallucinations
+              Cricket AI Assistant
             </span>
           </header>
 
@@ -198,9 +213,14 @@ export function AskPage() {
                     <p className="text-xs font-semibold text-sky-300">Q: {item.question}</p>
                     <p className="text-sm text-slate-100 leading-relaxed">{item.answer}</p>
                     <div className="flex flex-wrap items-center gap-2 pt-1">
+                      {formatCategoryBadge(item.category) && (
+                        <span className="rounded bg-sky-500/20 border border-sky-400/35 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-200">
+                          {formatCategoryBadge(item.category)}
+                        </span>
+                      )}
                       <span className="inline-flex items-center gap-1 rounded bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-300 tabular-nums-strict">
                         <Database className="h-3 w-3 text-sky-400" />
-                        Grounded at seq #{item.groundedBallSeq}
+                        Seq #{item.groundedBallSeq}
                       </span>
                       <span className="rounded bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
                         {item.source}

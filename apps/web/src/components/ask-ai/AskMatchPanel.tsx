@@ -8,10 +8,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
 const SUGGESTED_QUESTIONS = [
-  'Who is leading the batting right now?',
-  'What is the current match situation?',
-  'Which bowler has the best figures?',
-  'What happened on the latest ball?',
+  'What is a no-ball?',
+  'Explain LBW.',
+  'Who is Virat Kohli?',
+  'What is a free hit?',
+  'Explain the current match situation.',
 ];
 
 export function AskMatchPanel({ matchId }: { matchId: string }) {
