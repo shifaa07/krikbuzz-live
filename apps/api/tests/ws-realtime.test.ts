@@ -196,5 +196,48 @@ describe('Raw WebSocket /ws endpoint & replay-to-live transition', () => {
     expect(events.map((e) => e.type)).toEqual(['chat_message', 'ball_commentary']);
     client.close();
   });
+
+  it('rejects /ws upgrades from untrusted browser Origin with HTTP 403', async () => {
+    const port = await startTestServer({ getBallsAfter: async () => [] });
+
+    const statusCode = await new Promise<number>((resolve, reject) => {
+      const client = new WebSocket(`ws://127.0.0.1:${port}/ws?matchId=demo&since=0`, {
+        headers: { origin: 'https://evil.example.com' },
+      });
+      client.once('unexpected-response', (_req, res) => {
+        resolve(res.statusCode ?? 0);
+        client.terminate();
+      });
+      client.once('open', () => {
+        client.close();
+        reject(new Error('Expected upgrade rejection for untrusted Origin'));
+      });
+      client.once('error', reject);
+    });
+
+    expect(statusCode).toBe(403);
+  });
+
+  it('closes /ws connections with invalid matchId using code 1008', async () => {
+    const port = await startTestServer({ getBallsAfter: async () => [] });
+
+    const result = await new Promise<{ code: number; errorCode: string | null }>((resolve, reject) => {
+      const client = new WebSocket(`ws://127.0.0.1:${port}/ws?matchId=bad!id&since=0`);
+      let errorCode: string | null = null;
+      client.on('message', (data) => {
+        const parsed = JSON.parse(data.toString()) as { type?: string; code?: string };
+        if (parsed.type === 'error' && parsed.code) {
+          errorCode = parsed.code;
+        }
+      });
+      client.once('close', (code) => {
+        resolve({ code, errorCode });
+      });
+      client.once('error', reject);
+    });
+
+    expect(result.errorCode).toBe('INVALID_MATCH_ID');
+    expect(result.code).toBe(1008);
+  });
 });
 
