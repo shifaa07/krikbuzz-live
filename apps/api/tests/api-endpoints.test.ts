@@ -688,22 +688,32 @@ describe('Krikbuzz Live MongoDB + Mongoose Backend — REST API Contract Tests',
     expect(sixth.status).toBe(429);
     expect(sixth.body.error.code).toBe('RATE_LIMITED');
 
-    // Ask AI grounded response, unsupported refusal, & history
+    // Ask AI: live match, general cricket, out-of-scope refusal, & preserved history structure
     const ask = await request(app)
       .post('/api/matches/demo/ask')
       .set('Authorization', `Bearer ${fanToken}`)
       .send({ question: 'Who is leading the batting right now?' });
     expect(ask.status).toBe(201);
     expect(ask.body.data.groundedBallSeq).toBe(1);
+    expect(ask.body.data.category).toBe('LIVE_MATCH');
+
+    const general = await request(app)
+      .post('/api/matches/demo/ask')
+      .set('Authorization', `Bearer ${fanToken}`)
+      .send({ question: 'What is a no-ball?' });
+    expect(general.status).toBe(201);
+    expect(general.body.data.category).toBe('GENERAL_CRICKET');
+    expect(general.body.data.answer.toLowerCase()).toContain('penalty run');
 
     const unsupported = await request(app)
       .post('/api/matches/demo/ask')
       .set('Authorization', `Bearer ${fanToken}`)
       .send({ question: 'Who won the FIFA World Cup in 1998?' });
     expect(unsupported.status).toBe(201);
-    expect(unsupported.body.data.answer.toLowerCase()).toContain('cannot be determined');
+    expect(unsupported.body.data.category).toBe('OUT_OF_SCOPE');
+    expect(unsupported.body.data.answer).toContain('Please ask me something related to cricket.');
 
-    expect((await request(app).get('/api/matches/demo/ask/history').set('Authorization', `Bearer ${fanToken}`)).body.data).toHaveLength(2);
+    expect((await request(app).get('/api/matches/demo/ask/history').set('Authorization', `Bearer ${fanToken}`)).body.data).toHaveLength(3);
   });
 
   it('enforces strict ADMIN RBAC on all /api/admin endpoints', async () => {

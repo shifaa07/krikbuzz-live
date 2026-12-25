@@ -6,6 +6,8 @@ import {
 import {
   buildFallbackCommentary,
   buildFallbackGroundedAnswer,
+  classifyCricketQuestion,
+  OUT_OF_SCOPE_REPLY,
   runFastModeration,
 } from '../src/modules/ai/gemini.service.js';
 
@@ -95,7 +97,7 @@ describe('AI fallbacks & fast moderation guardrails', () => {
     expect(comm).toContain('MASSIVE SIX');
     expect(comm).toContain('132/2');
 
-    const ans = buildFallbackGroundedAnswer('Who is the top batter?', {
+    const sampleFacts = {
       matchHeader: 'INDIA vs AUSTRALIA',
       scoreLine: 'INDIA 132/2 in 14.3 overs',
       topBatter: 'Virat Kohli 58* (36 balls)',
@@ -103,21 +105,53 @@ describe('AI fallbacks & fast moderation guardrails', () => {
       partnership: 'Virat Kohli & Shreyas Iyer: 48 runs',
       lastBall: 'Over 14.3: 6',
       recentHighlights: ['Over 14.3: 6'],
-    });
+    };
+
+    // 1) General cricket questions answered even with no live match data
+    const emptyFacts = {
+      ...sampleFacts,
+      scoreLine: 'Match has not started yet',
+      topBatter: 'No batting figures recorded yet',
+      topBowler: 'No bowling figures recorded yet',
+      partnership: '',
+      lastBall: 'No deliveries bowled yet',
+    };
+    expect(classifyCricketQuestion('What is a no-ball?')).toBe('GENERAL_CRICKET');
+    const nb = buildFallbackGroundedAnswer('What is a no-ball?', emptyFacts);
+    expect(nb.category).toBe('GENERAL_CRICKET');
+    expect(nb.answer.toLowerCase()).toContain('penalty run');
+    expect(nb.answer.toLowerCase()).toContain('free hit');
+
+    // 2) Live match question grounded in MongoDB facts
+    expect(classifyCricketQuestion('Who is the top batter?')).toBe('LIVE_MATCH');
+    const ans = buildFallbackGroundedAnswer('Who is the top batter?', sampleFacts);
+    expect(ans.category).toBe('LIVE_MATCH');
     expect(ans.answer).toContain('Virat Kohli 58*');
     expect(ans.citations.length).toBeGreaterThan(0);
 
-    // Unsupported question must refuse without inventing facts
-    const refusal = buildFallbackGroundedAnswer('What was the weather in London in 1996?', {
-      matchHeader: 'INDIA vs AUSTRALIA',
-      scoreLine: 'INDIA 132/2 in 14.3 overs',
-      topBatter: 'Virat Kohli 58* (36 balls)',
-      topBowler: 'Pat Cummins 1/28 (3.3 ov)',
-      partnership: 'Virat Kohli & Shreyas Iyer: 48 runs',
-      lastBall: 'Over 14.3: 6',
-      recentHighlights: ['Over 14.3: 6'],
-    });
-    expect(refusal.answer.toLowerCase()).toContain('cannot be determined from the available match data');
+    // 3) Combined question (player bio + live match performance)
+    expect(classifyCricketQuestion('Who is Virat?')).toBe('MATCH_AND_CRICKET');
+    const combined = buildFallbackGroundedAnswer('Who is Virat?', sampleFacts);
+    expect(combined.category).toBe('MATCH_AND_CRICKET');
+    expect(combined.answer).toContain('Indian international batter');
+    expect(combined.answer).toContain('58*');
+
+    // 4) Out-of-scope questions politely refused
+    expect(classifyCricketQuestion('What is the weather today?')).toBe('OUT_OF_SCOPE');
+    const refusal = buildFallbackGroundedAnswer('What is the weather today?', sampleFacts);
+    expect(refusal.category).toBe('OUT_OF_SCOPE');
+    expect(refusal.answer).toBe(OUT_OF_SCOPE_REPLY);
     expect(refusal.citations).toHaveLength(0);
+
+    // 5) Ambiguous player name asks clarification
+    const ambiguous = buildFallbackGroundedAnswer("What is Rajat's role?", sampleFacts);
+    expect(ambiguous.answer.toLowerCase()).toContain('which rajat');
+
+    // 6) Missing umpire reason for no-ball is NEVER fabricated
+    const noBallReason = buildFallbackGroundedAnswer('Why was the previous delivery a no-ball?', {
+      ...sampleFacts,
+      lastBall: 'Over 14.3: Virat Kohli vs Pat Cummins — Nb',
+    });
+    expect(noBallReason.answer.toLowerCase()).toContain('does not store the umpire');
   });
 });

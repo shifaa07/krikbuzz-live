@@ -269,10 +269,17 @@ export interface ChatMessageDTO {
   createdAt: string;
 }
 
+export type AskCategory =
+  | 'LIVE_MATCH'
+  | 'GENERAL_CRICKET'
+  | 'MATCH_AND_CRICKET'
+  | 'OUT_OF_SCOPE';
+
 export interface AskAiResponseDTO {
   id: string;
   question: string;
   answer: string;
+  category?: AskCategory | null;
   groundedBallSeq: number;
   citations: string[];
   source: AiSource;

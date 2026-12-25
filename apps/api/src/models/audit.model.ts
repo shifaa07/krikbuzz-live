@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import mongoose, { Schema, type Model } from 'mongoose';
-import type { AiSource } from '@krikbuzz/shared';
+import type { AiSource, AskCategory } from '@krikbuzz/shared';
 
 export interface IAskAiLog {
   _id: string;
@@ -8,6 +8,7 @@ export interface IAskAiLog {
   userId: string;
   question: string;
   answer: string;
+  category: AskCategory | null;
   groundedBallSeq: number;
   citedFacts: string[];
   source: AiSource;
@@ -21,7 +22,12 @@ const askAiLogSchema = new Schema<IAskAiLog>(
     matchId: { type: String, ref: 'Match', required: true },
     userId: { type: String, ref: 'User', required: true },
     question: { type: String, required: true, maxlength: 300 },
-    answer: { type: String, required: true, maxlength: 1000 },
+    answer: { type: String, required: true, maxlength: 1400 },
+    category: {
+      type: String,
+      enum: ['LIVE_MATCH', 'GENERAL_CRICKET', 'MATCH_AND_CRICKET', 'OUT_OF_SCOPE', null],
+      default: null,
+    },
     groundedBallSeq: { type: Number, required: true, min: 0 },
     citedFacts: { type: [String], default: [] },
     source: { type: String, enum: ['GEMINI', 'FALLBACK'], default: 'FALLBACK', required: true },
