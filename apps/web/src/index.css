@@ -1,0 +1,169 @@
+@import "tailwindcss";
+
+:root {
+  --bg-stadium: #040812;
+  --panel-glass: rgba(7, 14, 28, 0.86);
+  --panel-border: rgba(148, 179, 219, 0.30);
+  --team-a-from: #0e4aa8;
+  --team-a-to: #071e4a;
+  --team-a-accent: #38bdf8;
+  --team-b-from: #236b14;
+  --team-b-to: #0d2b08;
+  --team-b-accent: #84cc16;
+  --live-red: #dc2626;
+  --gold-accent: #facc15;
+  --font-display: "Barlow Condensed", "Impact", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--bg-stadium);
+    color: #f8fafc;
+    font-family: var(--font-sans);
+    min-height: 100%;
+    overflow-x: clip;
+  }
+
+  * {
+    border-color: rgba(148, 179, 219, 0.18);
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.tabular-nums-strict {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Broadcast bevel frames */
+.broadcast-panel {
+  background: linear-gradient(180deg, rgba(11, 20, 38, 0.9) 0%, rgba(5, 10, 22, 0.94) 100%);
+  border: 1px solid rgba(165, 196, 236, 0.32);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.55),
+    0 18px 45px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(10px);
+}
+
+.score-panel-blue {
+  background: linear-gradient(135deg, #1659c7 0%, #0b347f 52%, #05163a 100%);
+  border: 1.5px solid rgba(96, 165, 250, 0.65);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -18px 36px rgba(2, 10, 30, 0.55),
+    0 0 28px rgba(37, 99, 235, 0.35),
+    0 18px 40px rgba(0, 0, 0, 0.65);
+}
+
+.score-panel-green {
+  background: linear-gradient(225deg, #328818 0%, #1c530d 52%, #092104 100%);
+  border: 1.5px solid rgba(163, 230, 53, 0.58);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -18px 36px rgba(4, 18, 2, 0.58),
+    0 0 28px rgba(101, 163, 13, 0.28),
+    0 18px 40px rgba(0, 0, 0, 0.65);
+}
+
+.center-hub-panel {
+  background: linear-gradient(180deg, rgba(25, 33, 46, 0.96) 0%, rgba(10, 14, 22, 0.98) 100%);
+  border: 1px solid rgba(203, 213, 225, 0.36);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 16px 36px rgba(0, 0, 0, 0.72);
+}
+
+.team-wing-blue {
+  background: linear-gradient(90deg, #0b3c96 0%, #1558c9 60%, #092662 100%);
+  border: 1px solid rgba(96, 165, 250, 0.65);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 0 24px rgba(56, 189, 248, 0.28);
+}
+
+.team-wing-green {
+  background: linear-gradient(270deg, #1b5c10 0%, #2f8319 60%, #123909 100%);
+  border: 1px solid rgba(163, 230, 53, 0.58);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 0 24px rgba(132, 204, 22, 0.25);
+}
+
+@keyframes livePulse {
+  0%, 100% {
+    opacity: 1;
+    box-shadow: 0 0 16px rgba(220, 38, 38, 0.7);
+  }
+  50% {
+    opacity: 0.78;
+    box-shadow: 0 0 6px rgba(220, 38, 38, 0.35);
+  }
+}
+
+.animate-live-pulse {
+  animation: livePulse 1.8s ease-in-out infinite;
+}
+
+@keyframes eventPop {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-event-pop {
+  animation: eventPop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes ballSlideIn {
+  0% {
+    transform: translateX(16px) scale(0.8);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-ball-in {
+  animation: ballSlideIn 0.35s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-live-pulse,
+  .animate-event-pop,
+  .animate-ball-in {
+    animation: none !important;
+  }
+}
+
+/* Subtle dark scrollbars */
+.broadcast-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 179, 219, 0.32) transparent;
+}
+.broadcast-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.broadcast-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 179, 219, 0.32);
+  border-radius: 9999px;
+}
+.broadcast-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+

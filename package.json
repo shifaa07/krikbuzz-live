@@ -1,0 +1,26 @@
+{
+  "name": "krikbuzz-live",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Krikbuzz Live — Full-stack real-time cricket broadcast match centre",
+  "workspaces": [
+    "packages/shared",
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "build": "npm run build -w @krikbuzz/shared && npm run build -w @krikbuzz/api && npm run build -w @krikbuzz/web",
+    "build:shared": "npm run build -w @krikbuzz/shared",
+    "build:api": "npm run build -w @krikbuzz/api",
+    "build:web": "npm run build -w @krikbuzz/web",
+    "dev:api": "npm run dev -w @krikbuzz/api",
+    "dev:web": "npm run dev -w @krikbuzz/web",
+    "typecheck": "npm run typecheck -w @krikbuzz/shared && npm run typecheck -w @krikbuzz/api && npm run typecheck -w @krikbuzz/web",
+    "test": "npm run test -w @krikbuzz/api && npm run test -w @krikbuzz/web",
+    "db:seed": "npm run db:seed -w @krikbuzz/api"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
+
