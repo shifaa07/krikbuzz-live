@@ -33,6 +33,12 @@ function pickWicketType(freeHit: boolean, rng: () => number): WicketType {
 /**
  * Generates realistic T20 delivery outcomes adapted by match phase
  * (powerplay, middle overs, death overs) and chase urgency.
+ *
+ * Phase thresholds (as fraction of `oversLimit`):
+ * - Powerplay (`< 0.30`): higher boundary frequency with fielding restrictions.
+ * - Middle overs (`0.30–0.75`): balanced rotation (singles/dots) and fewer risks.
+ * - Death overs (`>= 0.75`): elevated boundaries, sixes, and wicket probability.
+ * - Chase pressure (`requiredRunRate > 10.5`): boosts four/six weights to reflect attacking intent.
  */
 export function generateSimulatedDelivery(context: {
   overNumber: number;
