@@ -1,10 +1,12 @@
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
+/** Merges conditional class names and resolves conflicting Tailwind utilities. */
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+/** Formats an ISO timestamp as an uppercase Indian locale date (e.g. `15 JUN 2025`). */
 export function formatMatchDate(iso: string): string {
   try {
     return new Intl.DateTimeFormat('en-IN', {
@@ -19,6 +21,7 @@ export function formatMatchDate(iso: string): string {
   }
 }
 
+/** Formats an ISO timestamp in IST (`Asia/Kolkata`) with a trailing `IST` suffix. */
 export function formatMatchTime(iso: string): string {
   try {
     return (
@@ -36,6 +39,7 @@ export function formatMatchTime(iso: string): string {
   }
 }
 
+/** Formats a chat message timestamp as a compact `HH:MM` string. */
 export function formatChatTime(iso: string): string {
   try {
     return new Intl.DateTimeFormat('en-IN', {
