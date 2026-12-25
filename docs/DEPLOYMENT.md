@@ -20,7 +20,7 @@
 ```bash
 cp .env.example .env
 docker compose up --build -d
-# Seed the always-live `demo` match & default accounts
+# Seed the always-live `demo` match (teams, players, match & innings only)
 docker compose exec api node apps/api/dist/db/seed.js
 ```
 
@@ -44,9 +44,7 @@ npm run db:seed
 npm run dev:api
 ```
 
-### Default Seeded Accounts (change in production!)
-- **Admin:** `admin@krikbuzz.live` / `ChangeMeAdmin!2025` (set via `SEED_ADMIN_*`)
-- **Fan:** `fan@krikbuzz.live` / `ChangeMeFan!2025` (set via `SEED_FAN_*`)
+> **Note:** `npm run db:seed` intentionally does not create fake user accounts. Register real fan accounts via `/register` or `POST /api/auth/register`.
 
 ---
 
@@ -63,6 +61,9 @@ npm run dev:api
 | `TRUST_PROXY` | Behind LB | `false` | Set `true` behind Nginx/Render/Fly/Cloudflare |
 | `GEMINI_API_KEY` | Optional | empty | Enables Gemini commentary, AI chat moderation & Ask the Match (graceful fallbacks active if omitted) |
 | `GEMINI_MODEL` | Optional | `gemini-3.5-flash-lite` | Configurable Gemini model |
+| `GEMINI_TIMEOUT_MS` | Optional | `8000` | Timeout (ms) for Ask the Match and moderation calls |
+| `GEMINI_COMMENTARY_TIMEOUT_MS` | Optional | `8000` | Dedicated timeout (ms) for async ball commentary |
+| `GEMINI_COMMENTARY_MAX_CONCURRENT` | Optional | `3` | Max concurrent in-flight commentary requests |
 | `SIM_AUTO_START` | Optional | `true` | Auto-runs the always-live `demo` ball simulator |
 | `SIM_INTERVAL_MS` | Optional | `3000` | Delivery interval (ms); minimum `1000` |
 | `VITE_API_URL` | Prod split | empty (same-origin) | Public API origin for `apps/web` build |
