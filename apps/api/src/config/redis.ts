@@ -2,6 +2,10 @@ import { Redis } from 'ioredis';
 import { env } from './env.js';
 import { logger } from './logger.js';
 
+/**
+ * Creates a lazy-connecting Redis client with exponential backoff capped at 10 retries.
+ * Returning `null` stops reconnection attempts so local single-node runs do not spin forever.
+ */
 function createRedisClient(label: string): Redis {
   const client = new Redis(env.REDIS_URL, {
     maxRetriesPerRequest: 2,
@@ -24,6 +28,10 @@ export const redisSub = createRedisClient('sub');
 
 let redisAvailable = false;
 
+/**
+ * Connects optional Redis clients (`main`, `pub`, `sub`).
+ * If Redis is unavailable, returns `false` and the API continues in single-instance fallback mode.
+ */
 export async function initRedis(): Promise<boolean> {
   try {
     await Promise.all([redis.connect(), redisPub.connect(), redisSub.connect()]);
