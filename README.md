@@ -107,6 +107,8 @@ Open `http://localhost:5173`.
 
 ## API Endpoints
 
+For full request/response contracts, error codes, rate limits, and WebSocket payload details, see [docs/API.md](./docs/API.md).
+
 All responses follow `{ ok: true, data }` or `{ ok: false, error: { code, message, details? } }`.
 
 ### Health
@@ -187,6 +189,16 @@ npm run test:e2e -w @krikbuzz/web    # Playwright E2E suite (requires Chromium)
 ## Deployment
 
 See [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md) for Docker Compose (`mongo:7`, `redis:7`, `api`, `web`) and cloud hosting instructions (MongoDB Atlas + Upstash Redis).
+
+---
+
+## Troubleshooting
+
+- **MongoDB Atlas authentication error (`bad auth`):** Confirm `MONGODB_URI` in `apps/api/.env` has no surrounding `<` or `>` placeholder brackets around the password, specifies the database name (e.g. `/krikbuzz_live`), and URL-encodes special password characters (`@`, `:`, `/`, `#`).
+- **Environment variables not loading:** Always start the backend via `npm run dev:api` so `dotenv/config` loads `apps/api/.env`.
+- **Windows PowerShell script execution error:** Run `npm.cmd` and `npx.cmd` instead of `npm` and `npx`.
+- **Gemini commentary timeouts or fallback responses:** Verify `GEMINI_API_KEY` is set in `apps/api/.env`, use a supported model (`GEMINI_MODEL="gemini-3.5-flash-lite"`), and tune `GEMINI_COMMENTARY_TIMEOUT_MS` (default `8000`) or `GEMINI_TIMEOUT_MS` (default `8000`).
+- **API changes not visible after editing:** Rebuild shared/API packages (`npm run build:shared` when touching `packages/shared`) and restart the running API server process.
 
 ---
 
