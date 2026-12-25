@@ -154,4 +154,12 @@ describe('AI fallbacks & fast moderation guardrails', () => {
     });
     expect(noBallReason.answer.toLowerCase()).toContain('does not store the umpire');
   });
+
+  it('classifies general cricket, live match, and non-cricket event queries accurately', () => {
+    expect(classifyCricketQuestion('Explain LBW.')).toBe('GENERAL_CRICKET');
+    expect(classifyCricketQuestion('What is a powerplay?')).toBe('GENERAL_CRICKET');
+    expect(classifyCricketQuestion('Test vs ODI')).toBe('GENERAL_CRICKET');
+    expect(classifyCricketQuestion('Explain the current match situation.')).toBe('LIVE_MATCH');
+    expect(classifyCricketQuestion('Who won the FIFA World Cup?')).toBe('OUT_OF_SCOPE');
+  });
 });
