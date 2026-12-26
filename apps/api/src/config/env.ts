@@ -30,6 +30,10 @@ const envSchema = z.object({
     .string()
     .optional()
     .transform((v) => v === 'true' || v === '1'),
+  COOKIE_SAME_SITE: z
+    .enum(['lax', 'strict', 'none'])
+    .optional()
+    .default('lax'),
 
   DEMO_MATCH_ID: z.string().default('demo'),
   SIM_AUTO_START: z

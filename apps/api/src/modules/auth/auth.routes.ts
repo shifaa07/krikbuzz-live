@@ -23,10 +23,11 @@ const authLimiter = createRateLimiter({
 });
 
 function setRefreshCookie(res: import('express').Response, token: string, expiresAt: Date) {
+  const sameSite = env.COOKIE_SAME_SITE;
   res.cookie(REFRESH_COOKIE, token, {
     httpOnly: true,
-    sameSite: 'lax',
-    secure: env.COOKIE_SECURE,
+    sameSite,
+    secure: sameSite === 'none' ? true : env.COOKIE_SECURE,
     path: '/api/auth',
     expires: expiresAt,
   });
@@ -78,8 +79,8 @@ authRouter.post('/logout', async (req, res, next) => {
     await revokeRefreshToken(rawCookie);
     res.clearCookie(REFRESH_COOKIE, {
       httpOnly: true,
-      sameSite: 'lax',
-      secure: env.COOKIE_SECURE,
+      sameSite: env.COOKIE_SAME_SITE,
+      secure: env.COOKIE_SAME_SITE === 'none' ? true : env.COOKIE_SECURE,
       path: '/api/auth',
     });
     res.json({ ok: true, data: { loggedOut: true } });

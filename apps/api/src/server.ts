@@ -32,7 +32,10 @@ async function bootstrap() {
     void simulator.start();
   });
 
+  let shuttingDown = false;
   const shutdown = async (signal: string) => {
+    if (shuttingDown) return;
+    shuttingDown = true;
     logger.info({ signal }, 'Shutting down Krikbuzz Live API gracefully');
     simulator.stop();
     rawWs.close();
@@ -46,6 +49,13 @@ async function bootstrap() {
 
   process.on('SIGTERM', () => void shutdown('SIGTERM'));
   process.on('SIGINT', () => void shutdown('SIGINT'));
+  process.on('unhandledRejection', (reason) => {
+    logger.error({ err: reason instanceof Error ? reason.message : String(reason) }, 'Unhandled promise rejection');
+  });
+  process.on('uncaughtException', (err) => {
+    logger.fatal({ err: err.message }, 'Uncaught exception — exiting');
+    process.exit(1);
+  });
 }
 
 bootstrap().catch((err) => {

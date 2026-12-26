@@ -27,7 +27,7 @@ export async function connectDatabase(): Promise<typeof mongoose> {
   return mongoose.connect(env.MONGODB_URI, {
     maxPoolSize: 20,
     minPoolSize: 2,
-    serverSelectionTimeoutMS: 5000,
+    serverSelectionTimeoutMS: 15000,
     socketTimeoutMS: 30000,
   });
 }
