@@ -69,6 +69,7 @@ export function TopNav() {
               <Link
                 key={item.to}
                 to={item.to}
+                aria-current={active ? 'page' : undefined}
                 className={cn(
                   'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold uppercase tracking-wider transition',
                   active
@@ -86,6 +87,8 @@ export function TopNav() {
         {/* Right Stream Status + Auth */}
         <div className="flex items-center gap-2">
           <span
+            role="status"
+            aria-live="polite"
             title={`Live WebSocket stream seq #${lastSeq}`}
             className={cn(
               'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider tabular-nums-strict',
@@ -118,7 +121,7 @@ export function TopNav() {
               </Button>
             </div>
           ) : (
-            <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex">
+            <Button asChild variant="outline" size="sm" className="px-2.5 sm:px-3">
               <Link to="/login">Login</Link>
             </Button>
           )}
@@ -136,6 +139,7 @@ export function TopNav() {
             <Link
               key={item.to}
               to={item.to}
+              aria-current={active ? 'page' : undefined}
               className={cn(
                 'inline-flex shrink-0 items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider transition',
                 active
