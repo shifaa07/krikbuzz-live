@@ -13,9 +13,14 @@ const envSchema = z.object({
 
   MONGODB_URI: z
     .string()
+    .trim()
     .min(1)
     .default('mongodb://localhost:27017/krikbuzz_live'),
-  REDIS_URL: z.string().min(1).default('redis://localhost:6379'),
+  // Empty/omitted disables Redis cleanly (single-instance fallback mode)
+  REDIS_URL: z
+    .string()
+    .optional()
+    .transform((v) => v?.trim() ?? ''),
 
   JWT_ACCESS_SECRET: z.string().min(16).default('dev-only-access-secret-change-in-production-32chars'),
   JWT_REFRESH_SECRET: z.string().min(16).default('dev-only-refresh-secret-change-in-production-32chars'),
@@ -55,6 +60,12 @@ const DEV_ACCESS_DEFAULT = 'dev-only-access-secret-change-in-production-32chars'
 const DEV_REFRESH_DEFAULT = 'dev-only-refresh-secret-change-in-production-32chars';
 
 if (env.NODE_ENV === 'production') {
+  if (!process.env.MONGODB_URI || !process.env.MONGODB_URI.trim()) {
+    console.error(
+      'CONFIG ERROR: Production requires MONGODB_URI to be set explicitly (cannot fall back to localhost).'
+    );
+    process.exit(1);
+  }
   if (
     env.JWT_ACCESS_SECRET === DEV_ACCESS_DEFAULT ||
     env.JWT_REFRESH_SECRET === DEV_REFRESH_DEFAULT ||
@@ -70,5 +81,5 @@ if (env.NODE_ENV === 'production') {
 }
 
 export const allowedOrigins = env.CLIENT_ORIGIN.split(',')
-  .map((o) => o.trim())
+  .map((o) => o.trim().replace(/\/+$/, ''))
   .filter(Boolean);
