@@ -87,7 +87,10 @@ export function LoginPage() {
             </div>
 
             {error && (
-              <div className="rounded-md border border-red-400/40 bg-red-500/15 px-3 py-2 text-xs text-red-200">
+              <div
+                role="alert"
+                className="rounded-md border border-red-400/40 bg-red-500/15 px-3 py-2 text-xs text-red-200"
+              >
                 {error}
               </div>
             )}
@@ -168,10 +171,15 @@ export function RegisterPage() {
                 required
                 minLength={3}
                 maxLength={24}
+                pattern="^[a-zA-Z0-9_]+$"
+                aria-describedby="reg-username-hint"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="virat_fan_18"
               />
+              <p id="reg-username-hint" className="mt-1 text-[11px] text-slate-400">
+                3–24 characters: letters, numbers, and underscores only.
+              </p>
             </div>
 
             <div>
@@ -206,7 +214,10 @@ export function RegisterPage() {
             </div>
 
             {error && (
-              <div className="rounded-md border border-red-400/40 bg-red-500/15 px-3 py-2 text-xs text-red-200">
+              <div
+                role="alert"
+                className="rounded-md border border-red-400/40 bg-red-500/15 px-3 py-2 text-xs text-red-200"
+              >
                 {error}
               </div>
             )}
