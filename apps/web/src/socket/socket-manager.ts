@@ -17,7 +17,10 @@ import {
 import { useAuthStore } from '@/store/auth.store';
 import { useMatchStore } from '@/store/match.store';
 
-const WS_BASE = (import.meta.env.VITE_WS_URL as string | undefined)?.replace(/\/$/, '') || undefined;
+const WS_BASE =
+  (import.meta.env.VITE_WS_URL as string | undefined)?.trim().replace(/\/+$/, '') ||
+  (import.meta.env.VITE_API_URL as string | undefined)?.trim().replace(/\/+$/, '') ||
+  undefined;
 
 let socket: Socket | null = null;
 let currentMatchId: string | null = null;

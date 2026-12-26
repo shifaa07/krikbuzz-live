@@ -84,10 +84,12 @@ export type AnyLiveWsEvent =
   | BallCommentaryWsEvent;
 
 function buildWsUrl(matchId: string, since: number): string {
-  const configured = (import.meta.env.VITE_WS_URL as string | undefined)?.trim();
+  const configured =
+    (import.meta.env.VITE_WS_URL as string | undefined)?.trim() ||
+    (import.meta.env.VITE_API_URL as string | undefined)?.trim();
   if (configured) {
     const wsBase = configured
-      .replace(/\/$/, '')
+      .replace(/\/+$/, '')
       .replace(/^http:\/\//i, 'ws://')
       .replace(/^https:\/\//i, 'wss://');
     return `${wsBase}/ws?matchId=${encodeURIComponent(matchId)}&since=${since}`;

@@ -1,7 +1,8 @@
 import { useAuthStore, type AuthUserDTO } from '@/store/auth.store';
 import type { ApiResponse } from '@krikbuzz/shared';
 
-const API_BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') || '';
+const API_BASE =
+  (import.meta.env.VITE_API_URL as string | undefined)?.trim().replace(/\/+$/, '') || '';
 
 export class ApiClientError extends Error {
   constructor(

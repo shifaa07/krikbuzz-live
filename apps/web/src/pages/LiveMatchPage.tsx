@@ -156,7 +156,7 @@ export function LiveMatchPage() {
               Unable to load live match data
             </h1>
             <p className="mt-2 text-sm text-slate-300">
-              Make sure the Krikbuzz Live backend is running on port 4000 and connected to MongoDB Atlas.
+              Unable to reach the Krikbuzz Live API right now. Please try again in a moment.
             </p>
             <Button
               className="mt-5"
