@@ -157,25 +157,31 @@ export function AskPage() {
                 ))}
               </div>
 
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  void handleAsk();
-                }}
-                className="flex items-center gap-2"
-              >
-                <Input
-                  value={question}
-                  onChange={(e) => setQuestion(e.target.value)}
-                  maxLength={300}
-                  placeholder="Ask about score, batters, bowlers, overs, or latest ball..."
-                  aria-label="Match question"
-                  disabled={loading}
-                />
-                <Button type="submit" variant="gold" disabled={loading || question.trim().length < 3}>
-                  {loading ? 'Analyzing...' : <><Send className="h-4 w-4" /><span className="hidden sm:inline">Ask</span></>}
-                </Button>
-              </form>
+              <div className="space-y-1">
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void handleAsk();
+                  }}
+                  aria-busy={loading}
+                  className="flex items-center gap-2"
+                >
+                  <Input
+                    value={question}
+                    onChange={(e) => setQuestion(e.target.value)}
+                    maxLength={300}
+                    placeholder="Ask about score, batters, bowlers, overs, or latest ball..."
+                    aria-label="Match question"
+                    disabled={loading}
+                  />
+                  <Button type="submit" variant="gold" disabled={loading || question.trim().length < 3}>
+                    {loading ? 'Analyzing...' : <><Send className="h-4 w-4" /><span className="hidden sm:inline">Ask</span></>}
+                  </Button>
+                </form>
+                <p className="text-right text-[10px] text-slate-400 tabular-nums-strict">
+                  {question.length}/300
+                </p>
+              </div>
 
               {error && (
                 <div

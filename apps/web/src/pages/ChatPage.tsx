@@ -227,20 +227,25 @@ export function ChatPage() {
             )}
 
             {user ? (
-              <form onSubmit={handleSend} className="flex items-center gap-2">
-                <Input
-                  value={body}
-                  onChange={(e) => setBody(e.target.value)}
-                  maxLength={280}
-                  placeholder="Share your reaction to the live match..."
-                  aria-label="Chat message"
-                  disabled={sending}
-                />
-                <Button type="submit" disabled={sending || !body.trim()} className="shrink-0">
-                  <Send className="h-4 w-4" />
-                  <span className="hidden sm:inline">{sending ? 'Sending...' : 'Send'}</span>
-                </Button>
-              </form>
+              <div className="space-y-1">
+                <form onSubmit={handleSend} aria-busy={sending} className="flex items-center gap-2">
+                  <Input
+                    value={body}
+                    onChange={(e) => setBody(e.target.value)}
+                    maxLength={280}
+                    placeholder="Share your reaction to the live match..."
+                    aria-label="Chat message"
+                    disabled={sending}
+                  />
+                  <Button type="submit" disabled={sending || !body.trim()} className="shrink-0">
+                    <Send className="h-4 w-4" />
+                    <span className="hidden sm:inline">{sending ? 'Sending...' : 'Send'}</span>
+                  </Button>
+                </form>
+                <p className="text-right text-[10px] text-slate-400 tabular-nums-strict">
+                  {body.length}/280
+                </p>
+              </div>
             ) : (
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-slate-200">
                 <span>Sign in with a fan account to post messages in live chat.</span>
