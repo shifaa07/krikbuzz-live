@@ -25,47 +25,55 @@ export function FullScorecardPanel({ scorecard }: { scorecard: FullScorecardDTO 
           </div>
 
           {/* Batting */}
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" aria-label={`Innings ${inn.summary.inningsNumber} batting scorecard`}>
             <table className="w-full text-xs sm:text-sm">
               <thead>
                 <tr className="border-b border-slate-700/40 bg-slate-900/50 text-left font-display text-xs uppercase tracking-wider text-sky-200">
-                  <th className="px-3 py-1.5">Batter</th>
-                  <th className="px-2 py-1.5 text-right">R</th>
-                  <th className="px-2 py-1.5 text-right">B</th>
-                  <th className="px-2 py-1.5 text-right">4s</th>
-                  <th className="px-2 py-1.5 text-right">6s</th>
-                  <th className="px-3 py-1.5 text-right">SR</th>
+                  <th scope="col" className="px-3 py-1.5">Batter</th>
+                  <th scope="col" className="px-2 py-1.5 text-right">R</th>
+                  <th scope="col" className="px-2 py-1.5 text-right">B</th>
+                  <th scope="col" className="px-2 py-1.5 text-right">4s</th>
+                  <th scope="col" className="px-2 py-1.5 text-right">6s</th>
+                  <th scope="col" className="px-3 py-1.5 text-right">SR</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/70">
-                {inn.batting.map((b) => (
-                  <tr key={b.playerId}>
-                    <td className="px-3 py-1.5">
-                      <div className="font-semibold text-white">
-                        {b.fullName}
-                        {b.isStriker && <span className="text-amber-400 ml-1">*</span>}
-                      </div>
-                      <div className="text-[10px] text-slate-400">
-                        {b.isOut ? b.dismissalText : 'not out'}
-                      </div>
-                    </td>
-                    <td className="px-2 py-1.5 text-right font-bold text-white tabular-nums-strict">
-                      {b.runs}
-                    </td>
-                    <td className="px-2 py-1.5 text-right text-slate-300 tabular-nums-strict">
-                      {b.balls}
-                    </td>
-                    <td className="px-2 py-1.5 text-right text-slate-300 tabular-nums-strict">
-                      {b.fours}
-                    </td>
-                    <td className="px-2 py-1.5 text-right text-slate-300 tabular-nums-strict">
-                      {b.sixes}
-                    </td>
-                    <td className="px-3 py-1.5 text-right text-sky-200 tabular-nums-strict">
-                      {b.strikeRate.toFixed(2)}
+                {inn.batting.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="px-3 py-4 text-center text-xs text-slate-400">
+                      No batting entries recorded yet.
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  inn.batting.map((b) => (
+                    <tr key={b.playerId}>
+                      <td className="px-3 py-1.5">
+                        <div className="font-semibold text-white">
+                          {b.fullName}
+                          {b.isStriker && <span className="text-amber-400 ml-1">*</span>}
+                        </div>
+                        <div className="text-[10px] text-slate-400">
+                          {b.isOut ? b.dismissalText : 'not out'}
+                        </div>
+                      </td>
+                      <td className="px-2 py-1.5 text-right font-bold text-white tabular-nums-strict">
+                        {b.runs}
+                      </td>
+                      <td className="px-2 py-1.5 text-right text-slate-300 tabular-nums-strict">
+                        {b.balls}
+                      </td>
+                      <td className="px-2 py-1.5 text-right text-slate-300 tabular-nums-strict">
+                        {b.fours}
+                      </td>
+                      <td className="px-2 py-1.5 text-right text-slate-300 tabular-nums-strict">
+                        {b.sixes}
+                      </td>
+                      <td className="px-3 py-1.5 text-right text-sky-200 tabular-nums-strict">
+                        {b.strikeRate.toFixed(2)}
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
@@ -77,39 +85,47 @@ export function FullScorecardPanel({ scorecard }: { scorecard: FullScorecardDTO 
           </div>
 
           {/* Bowling */}
-          <div className="overflow-x-auto border-t border-slate-600/35">
+          <div className="overflow-x-auto border-t border-slate-600/35" aria-label={`Innings ${inn.summary.inningsNumber} bowling scorecard`}>
             <table className="w-full text-xs sm:text-sm">
               <thead>
                 <tr className="border-b border-slate-700/40 bg-slate-900/50 text-left font-display text-xs uppercase tracking-wider text-lime-200">
-                  <th className="px-3 py-1.5">Bowler</th>
-                  <th className="px-2 py-1.5 text-right">O</th>
-                  <th className="px-2 py-1.5 text-right">M</th>
-                  <th className="px-2 py-1.5 text-right">R</th>
-                  <th className="px-2 py-1.5 text-right">W</th>
-                  <th className="px-3 py-1.5 text-right">Econ</th>
+                  <th scope="col" className="px-3 py-1.5">Bowler</th>
+                  <th scope="col" className="px-2 py-1.5 text-right">O</th>
+                  <th scope="col" className="px-2 py-1.5 text-right">M</th>
+                  <th scope="col" className="px-2 py-1.5 text-right">R</th>
+                  <th scope="col" className="px-2 py-1.5 text-right">W</th>
+                  <th scope="col" className="px-3 py-1.5 text-right">Econ</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/70">
-                {inn.bowling.map((bw) => (
-                  <tr key={bw.playerId}>
-                    <td className="px-3 py-1.5 font-semibold text-white">{bw.fullName}</td>
-                    <td className="px-2 py-1.5 text-right text-slate-300 tabular-nums-strict">
-                      {bw.oversFormatted}
-                    </td>
-                    <td className="px-2 py-1.5 text-right text-slate-300 tabular-nums-strict">
-                      {bw.maidens}
-                    </td>
-                    <td className="px-2 py-1.5 text-right text-slate-300 tabular-nums-strict">
-                      {bw.runsConceded}
-                    </td>
-                    <td className="px-2 py-1.5 text-right font-bold text-amber-300 tabular-nums-strict">
-                      {bw.wickets}
-                    </td>
-                    <td className="px-3 py-1.5 text-right text-lime-200 tabular-nums-strict">
-                      {bw.economy.toFixed(2)}
+                {inn.bowling.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="px-3 py-4 text-center text-xs text-slate-400">
+                      No bowling figures recorded yet.
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  inn.bowling.map((bw) => (
+                    <tr key={bw.playerId}>
+                      <td className="px-3 py-1.5 font-semibold text-white">{bw.fullName}</td>
+                      <td className="px-2 py-1.5 text-right text-slate-300 tabular-nums-strict">
+                        {bw.oversFormatted}
+                      </td>
+                      <td className="px-2 py-1.5 text-right text-slate-300 tabular-nums-strict">
+                        {bw.maidens}
+                      </td>
+                      <td className="px-2 py-1.5 text-right text-slate-300 tabular-nums-strict">
+                        {bw.runsConceded}
+                      </td>
+                      <td className="px-2 py-1.5 text-right font-bold text-amber-300 tabular-nums-strict">
+                        {bw.wickets}
+                      </td>
+                      <td className="px-3 py-1.5 text-right text-lime-200 tabular-nums-strict">
+                        {bw.economy.toFixed(2)}
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
