@@ -217,8 +217,10 @@ export function LiveMatchPage() {
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-600/30 pb-3">
                   <div role="tablist" aria-label="Match details view" className="flex items-center gap-1.5">
                     <button
+                      id="tab-balls"
                       role="tab"
                       aria-selected={activeTab === 'balls'}
+                      aria-controls="panel-balls"
                       type="button"
                       onClick={() => setActiveTab('balls')}
                       className={cn(
@@ -232,8 +234,10 @@ export function LiveMatchPage() {
                       Ball-by-Ball ({commentary.length})
                     </button>
                     <button
+                      id="tab-scorecard"
                       role="tab"
                       aria-selected={activeTab === 'scorecard'}
+                      aria-controls="panel-scorecard"
                       type="button"
                       onClick={() => setActiveTab('scorecard')}
                       className={cn(
@@ -254,9 +258,13 @@ export function LiveMatchPage() {
                 </div>
 
                 {activeTab === 'balls' ? (
-                  <CommentaryFeed items={commentary} />
+                  <div id="panel-balls" role="tabpanel" aria-labelledby="tab-balls">
+                    <CommentaryFeed items={commentary} />
+                  </div>
                 ) : (
-                  <FullScorecardPanel scorecard={scorecardQuery.data} />
+                  <div id="panel-scorecard" role="tabpanel" aria-labelledby="tab-scorecard">
+                    <FullScorecardPanel scorecard={scorecardQuery.data} />
+                  </div>
                 )}
               </div>
 
