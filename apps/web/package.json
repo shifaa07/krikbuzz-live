@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "npm run build --prefix ../../packages/shared && tsc -b && vite build",
+    "start": "node server.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",

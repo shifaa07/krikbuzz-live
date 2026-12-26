@@ -21,8 +21,11 @@ RUN npm run build -w @krikbuzz/web
 
 # ---- Stage 2: Serve with Nginx ----
 FROM nginx:1.27-alpine AS runner
-COPY apps/web/nginx.conf /etc/nginx/conf.d/default.conf
+ENV PORT=80
+ENV API_UPSTREAM=""
+COPY apps/web/nginx.conf.template /etc/nginx/nginx-static.conf.template
+COPY apps/web/nginx.conf /etc/nginx/nginx-proxy.conf.template
 COPY --from=builder /app/apps/web/dist /usr/share/nginx/html
 EXPOSE 80
-CMD ["nginx", "-g", "daemon off;"]
+CMD ["/bin/sh", "-c", "if [ -n \"$API_UPSTREAM\" ]; then envsubst '$PORT $API_UPSTREAM' < /etc/nginx/nginx-proxy.conf.template > /etc/nginx/conf.d/default.conf; else envsubst '$PORT' < /etc/nginx/nginx-static.conf.template > /etc/nginx/conf.d/default.conf; fi && exec nginx -g 'daemon off;'"]
 
