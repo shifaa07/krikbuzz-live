@@ -71,7 +71,39 @@ npm run dev:api
 
 ---
 
-## 4. Production Notes
+## 4. Railway Deployment Settings
+
+Deploy both services from the **repository root** (required for npm workspaces and `@krikbuzz/shared`):
+
+| Setting | API Service | Frontend Service |
+| :--- | :--- | :--- |
+| **Root Directory** | *(empty / `/`)* | *(empty / `/`)* |
+| **Build Command** | `npm run build:api` | `npm run build:web` |
+| **Start Command** | `node apps/api/dist/server.js` | Use `apps/web/Dockerfile` (Nginx) or static host for `apps/web/dist` |
+| **Healthcheck Path** | `/api/health` | `/` |
+
+### Required API Variables on Railway
+- `NODE_ENV=production`
+- `MONGODB_URI` *(MongoDB Atlas URI with database name, e.g. `/krikbuzz_live`; allow `0.0.0.0/0` in Atlas Network Access for Railway outbound IPs)*
+- `JWT_ACCESS_SECRET` *(distinct random secret, >= 32 chars)*
+- `JWT_REFRESH_SECRET` *(distinct random secret, >= 32 chars)*
+- `CLIENT_ORIGIN` *(exact frontend origin, e.g. `https://your-frontend.up.railway.app` — no trailing slash required)*
+- `TRUST_PROXY=true`
+- `COOKIE_SECURE=true`
+- `COOKIE_SAME_SITE=none` *(required when frontend & API run on separate `*.up.railway.app` subdomains)*
+
+### Optional API Variables on Railway
+- `REDIS_URL` *(leave empty/unset if not attaching Railway Redis; API runs cleanly in single-instance mode)*
+- `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.5-flash-lite`, `GEMINI_TIMEOUT_MS=8000`, `GEMINI_COMMENTARY_TIMEOUT_MS=8000`, `GEMINI_COMMENTARY_MAX_CONCURRENT=3`
+- `SIM_AUTO_START=true`, `SIM_INTERVAL_MS=3000`, `DEMO_MATCH_ID=demo`
+
+### Frontend Build Variables on Railway
+- `VITE_API_URL=https://your-api.up.railway.app`
+- `VITE_WS_URL=https://your-api.up.railway.app`
+
+---
+
+## 5. Production Notes
 
 1. **Atomic Ball Sequence Numbers:** `reserveNextBallSeq()` uses MongoDB's atomic `findOneAndUpdate({ _id, status: { $in: ['LIVE', 'UPCOMING'] } }, { $inc: { lastSeq: 1 } })` backed by a unique compound index `{ matchId: 1, cycleNumber: 1, seq: 1 }` on `Ball`.
 2. **One Prediction per User/Match/Innings/Over:** Enforced by the unique compound index `{ userId: 1, matchId: 1, cycleNumber: 1, inningsNumber: 1, targetOverNumber: 1 }` on `Prediction`.
