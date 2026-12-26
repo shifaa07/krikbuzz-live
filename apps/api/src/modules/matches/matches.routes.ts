@@ -290,6 +290,7 @@ export function createMatchesRouter(getIO: () => Server | null) {
   router.get('/:matchId/ask/history', requireAuth, async (req, res, next) => {
     try {
       const matchId = String(req.params.matchId);
+      await assertMatchExists(matchId);
       const rows = await AskAiLogModel.find({ matchId, userId: req.user!.id })
         .sort({ createdAt: -1 })
         .limit(15)

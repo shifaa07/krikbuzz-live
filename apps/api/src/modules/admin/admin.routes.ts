@@ -162,6 +162,10 @@ export function createAdminRouter(getIO: () => Server | null) {
   router.get('/matches/:matchId/moderation', async (req, res, next) => {
     try {
       const matchId = String(req.params.matchId);
+      const exists = await MatchModel.exists({ _id: matchId });
+      if (!exists) {
+        throw new AppError(404, 'MATCH_NOT_FOUND', `Match "${matchId}" not found`);
+      }
       const messages = await ChatMessageModel.find({
         matchId,
         moderationStatus: { $in: ['FLAGGED', 'BLOCKED'] },
