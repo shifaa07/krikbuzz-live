@@ -79,8 +79,10 @@ Deploy both services from the **repository root** (required for npm workspaces a
 | :--- | :--- | :--- |
 | **Root Directory** | *(empty / `/`)* | *(empty / `/`)* |
 | **Build Command** | `npm run build:api` | `npm run build:web` |
-| **Start Command** | `node apps/api/dist/server.js` | Use `apps/web/Dockerfile` (Nginx) or static host for `apps/web/dist` |
-| **Healthcheck Path** | `/api/health` | `/` |
+| **Start Command** | `node apps/api/dist/server.js` | `npm run start -w @krikbuzz/web` *(or use `apps/web/Dockerfile` with Nginx)* |
+| **Healthcheck Path** | `/api/health` | `/health` |
+
+> **Frontend Hosting Note:** Both `npm run start -w @krikbuzz/web` (`apps/web/server.mjs`) and `apps/web/Dockerfile` (Nginx) bind to `0.0.0.0:${PORT}`, serve `apps/web/dist`, expose `/health`, and fall back to `index.html` for all React Router routes. When using `apps/web/Dockerfile` in Docker Compose, `API_UPSTREAM=http://api:4000` enables reverse proxying; leave `API_UPSTREAM` empty on Railway.
 
 ### Required API Variables on Railway
 - `NODE_ENV=production`

@@ -30,10 +30,10 @@ const envSchema = z.object({
     .string()
     .optional()
     .transform((v) => v === 'true' || v === '1'),
-  COOKIE_SAME_SITE: z
-    .enum(['lax', 'strict', 'none'])
-    .optional()
-    .default('lax'),
+  COOKIE_SAME_SITE: z.preprocess(
+    (v) => (typeof v === 'string' && v.trim() === '' ? undefined : typeof v === 'string' ? v.trim().toLowerCase() : v),
+    z.enum(['lax', 'strict', 'none']).optional().default('lax')
+  ),
 
   DEMO_MATCH_ID: z.string().default('demo'),
   SIM_AUTO_START: z
@@ -87,3 +87,12 @@ if (env.NODE_ENV === 'production') {
 export const allowedOrigins = env.CLIENT_ORIGIN.split(',')
   .map((o) => o.trim().replace(/\/+$/, ''))
   .filter(Boolean);
+
+if (
+  env.NODE_ENV === 'production' &&
+  allowedOrigins.every((o) => /localhost|127\.0\.0\.1/i.test(o))
+) {
+  console.warn(
+    'CONFIG WARNING: CLIENT_ORIGIN points to localhost in production. Set CLIENT_ORIGIN to your deployed frontend URL for CORS and WebSockets.'
+  );
+}
