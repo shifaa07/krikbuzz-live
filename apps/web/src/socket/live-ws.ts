@@ -207,10 +207,13 @@ export function connectRawMatchWs(
       }
     };
 
-    ws.onclose = () => {
+    ws.onclose = (event) => {
       ws = null;
-      if (!closedByCaller) {
+      // Do not loop-reconnect when the server rejects matchId (policy violation 1008)
+      if (!closedByCaller && event.code !== 1008) {
         scheduleReconnect();
+      } else if (!closedByCaller && event.code === 1008) {
+        useMatchStore.getState().setConnectionState('offline');
       }
     };
   };
