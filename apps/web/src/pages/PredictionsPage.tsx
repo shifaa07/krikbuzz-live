@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -44,6 +44,9 @@ export function PredictionsPage() {
     queryFn: () => apiRequest<MatchSnapshotDTO>(`/api/matches/${matchId}`),
   });
 
+  const lastSeqRef = useRef(0);
+  lastSeqRef.current = snapQuery.data?.match.lastSeq ?? 0;
+
   const activeQuery = useQuery({
     queryKey: ['predictions-active', matchId, user?.id],
     queryFn: () =>
@@ -55,7 +58,7 @@ export function PredictionsPage() {
   // Live updates from raw WebSocket: over lock, settlement, points awarded, new ball
   useEffect(() => {
     const handle = connectRawMatchWs(matchId, {
-      initialSince: snapQuery.data?.match.lastSeq ?? 0,
+      initialSince: lastSeqRef.current,
       onEvent: (evt) => {
         if (evt.type === 'ball') {
           void qc.invalidateQueries({ queryKey: ['match-snapshot', matchId] });
@@ -85,7 +88,7 @@ export function PredictionsPage() {
       },
     });
     return () => handle.close();
-  }, [matchId, qc, user, snapQuery.data?.match.lastSeq]);
+  }, [matchId, qc, user]);
 
   const snap = snapQuery.data;
   const currentInn = snap?.innings.find(

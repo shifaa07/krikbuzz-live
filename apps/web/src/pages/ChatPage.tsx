@@ -39,6 +39,9 @@ export function ChatPage() {
     queryFn: () => apiRequest<MatchSnapshotDTO>(`/api/matches/${matchId}`),
   });
 
+  const lastSeqRef = useRef(0);
+  lastSeqRef.current = snapQuery.data?.match.lastSeq ?? 0;
+
   const chatQuery = useQuery({
     queryKey: ['match-chat', matchId],
     queryFn: () => apiRequest<ChatMessageDTO[]>(`/api/matches/${matchId}/chat?limit=60`),
@@ -53,13 +56,13 @@ export function ChatPage() {
   // Connect to raw WebSocket `/ws`; recover any missed messages on reconnect
   useEffect(() => {
     const handle = connectRawMatchWs(matchId, {
-      initialSince: snapQuery.data?.match.lastSeq ?? 0,
+      initialSince: lastSeqRef.current,
       onOpen: () => {
         void qc.invalidateQueries({ queryKey: ['match-chat', matchId] });
       },
     });
     return () => handle.close();
-  }, [matchId, qc, snapQuery.data?.match.lastSeq]);
+  }, [matchId, qc]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth' });
