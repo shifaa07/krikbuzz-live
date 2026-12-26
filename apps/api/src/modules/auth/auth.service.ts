@@ -27,10 +27,16 @@ function signAccessToken(user: { _id: string; email: string; username: string; r
 }
 
 function computeRefreshExpiry(): Date {
-  const days = env.JWT_REFRESH_TTL.endsWith('d')
-    ? parseInt(env.JWT_REFRESH_TTL, 10) || 7
-    : 7;
-  return new Date(Date.now() + days * 24 * 60 * 60 * 1000);
+  const match = /^(\d+)\s*([mhd])$/i.exec(env.JWT_REFRESH_TTL.trim());
+  if (match) {
+    const amount = Number(match[1]);
+    const unit = match[2].toLowerCase();
+    const unitMs = unit === 'm' ? 60_000 : unit === 'h' ? 3_600_000 : 86_400_000;
+    if (amount > 0) {
+      return new Date(Date.now() + amount * unitMs);
+    }
+  }
+  return new Date(Date.now() + 7 * 86_400_000);
 }
 
 async function issueSession(
