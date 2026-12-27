@@ -6,8 +6,8 @@ import { pinoHttp } from 'pino-http';
 import type { Server } from 'socket.io';
 import { allowedOrigins, env } from './config/env.js';
 import { logger } from './config/logger.js';
-import { checkDatabaseHealth } from './config/db.js';
-import { checkRedisHealth } from './config/redis.js';
+import { checkDatabaseHealth, connectDatabase } from './config/db.js';
+import { checkRedisHealth, initRedis } from './config/redis.js';
 import { createRateLimiter } from './middleware/rate-limit.js';
 import { errorHandler, notFoundHandler } from './middleware/error-handler.js';
 import { authRouter } from './modules/auth/auth.routes.js';
@@ -77,4 +77,58 @@ export function createApp(getIO: () => Server | null) {
 
   return app;
 }
+
+/**
+ * Default-exported Express app for Vercel's `@vercel/express` runtime, which
+ * auto-loads `apps/api/app.js` compiled from `src/app.ts`.
+ * `src/server.ts` and tests continue calling `createApp(getIO)` directly.
+ */
+const serverlessApp = express();
+let serverlessAppInstance: ReturnType<typeof createApp> | null = null;
+let serverlessInitPromise: Promise<void> | null = null;
+
+function getServerlessApp() {
+  if (!serverlessAppInstance) {
+    serverlessAppInstance = createApp(() => null);
+  }
+  return serverlessAppInstance;
+}
+
+function ensureServerlessInit(): Promise<void> {
+  if (!serverlessInitPromise) {
+    serverlessInitPromise = (async () => {
+      await connectDatabase();
+      await initRedis();
+    })().catch((err) => {
+      serverlessInitPromise = null;
+      throw err;
+    });
+  }
+  return serverlessInitPromise;
+}
+
+serverlessApp.use(async (req, res, next) => {
+  const urlPath = (req.url || '').split('?')[0];
+  if (urlPath !== '/api/health' && urlPath !== '/api/ready') {
+    try {
+      await ensureServerlessInit();
+    } catch (err) {
+      logger.error(
+        { err: err instanceof Error ? err.message : String(err) },
+        'Serverless database init failed'
+      );
+      res.status(503).json({
+        ok: false,
+        error: {
+          code: 'SERVICE_UNAVAILABLE',
+          message: 'Database connection is temporarily unavailable.',
+        },
+      });
+      return;
+    }
+  }
+  getServerlessApp()(req, res, next);
+});
+
+export default serverlessApp;
 
