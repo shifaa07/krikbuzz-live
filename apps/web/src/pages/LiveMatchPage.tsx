@@ -162,6 +162,11 @@ export function LiveMatchPage() {
             <p className="mt-2 text-sm text-slate-300">
               Unable to reach the Krikbuzz Live API right now. Please try again in a moment.
             </p>
+            {matchQuery.error instanceof Error && (
+              <p className="mt-2 text-xs text-slate-400">
+                Details: {matchQuery.error.message}
+              </p>
+            )}
             <Button
               className="mt-5"
               onClick={() => {
