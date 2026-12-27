@@ -68,10 +68,12 @@ export function LiveMatchPage() {
   });
 
   // 2) Fetch authoritative match snapshot (teams, innings, live batters/bowlers, partnership)
+  // Falls back to 3.5s polling automatically whenever persistent WebSockets aren't connected
   const matchQuery = useQuery({
     queryKey: ['match-snapshot', matchId],
     queryFn: () => apiRequest<MatchSnapshotDTO>(`/api/matches/${matchId}`),
     refetchOnWindowFocus: false,
+    refetchInterval: connectionState === 'live' ? false : 3500,
   });
 
   // 3) Fetch ball-by-ball history using the exact requested endpoint: ?since=0
@@ -86,6 +88,7 @@ export function LiveMatchPage() {
     queryKey: ['match-scorecard', matchId],
     queryFn: () => apiRequest<FullScorecardDTO>(`/api/matches/${matchId}/scorecard`),
     refetchOnWindowFocus: false,
+    refetchInterval: connectionState === 'live' || activeTab !== 'scorecard' ? false : 5000,
   });
 
   useEffect(() => {
@@ -100,19 +103,20 @@ export function LiveMatchPage() {
     }
   }, [ballsQuery.data, applyReplayBatch]);
 
+  const initialSinceRef = useRef(0);
+  initialSinceRef.current = Math.max(
+    matchQuery.data?.match.lastSeq ?? 0,
+    ballsQuery.data?.currentSeq ?? 0
+  );
+
   // Connect directly to raw WebSocket `/ws?matchId=<matchId>&since=<seq>`
   // once initial snapshot / ball history settles (so `since` starts from latest fetched seq!)
   const hydrated = Boolean(matchQuery.data && (ballsQuery.isSuccess || ballsQuery.isError));
   useEffect(() => {
     if (!hydrated) return;
 
-    const initialSince = Math.max(
-      matchQuery.data?.match.lastSeq ?? 0,
-      ballsQuery.data?.currentSeq ?? 0
-    );
-
     const handle = connectRawMatchWs(matchId, {
-      initialSince,
+      initialSince: initialSinceRef.current,
       onBallApplied: () => {
         // Debounced authoritative refresh keeps batters/bowlers/partnership/scorecards exact
         if (refreshTimerRef.current) clearTimeout(refreshTimerRef.current);
@@ -127,7 +131,7 @@ export function LiveMatchPage() {
       if (refreshTimerRef.current) clearTimeout(refreshTimerRef.current);
       handle.close();
     };
-  }, [hydrated, matchId, qc, matchQuery.data?.match.lastSeq, ballsQuery.data?.currentSeq]);
+  }, [hydrated, matchId, qc]);
 
   // Sticky mini scorebar when scrolled past hero
   useEffect(() => {

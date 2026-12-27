@@ -16,11 +16,13 @@ export function LeaderboardPage() {
   const qc = useQueryClient();
   const liveLeaderboard = useMatchStore((s) => s.leaderboard);
   const setLeaderboard = useMatchStore((s) => s.setLeaderboard);
+  const connectionState = useMatchStore((s) => s.connectionState);
 
   const query = useQuery({
     queryKey: ['leaderboard-full', matchId],
     queryFn: () => apiRequest<LeaderboardEntryDTO[]>(`/api/matches/${matchId}/leaderboard?limit=50`),
     refetchOnWindowFocus: false,
+    refetchInterval: connectionState === 'live' ? false : 4000,
   });
 
   useEffect(() => {

@@ -70,13 +70,32 @@ export const useMatchStore = create<MatchState>((set, get) => ({
   toastBanner: null,
 
   setSnapshot: (snapshot) => {
-    const prevCycle = get().lastCycleNumber;
+    const state = get();
+    const prevCycle = state.lastCycleNumber;
     const isNewCycle = snapshot.match.cycleNumber !== prevCycle;
+    const baseCommentary = isNewCycle ? [] : state.commentary;
+
+    // Merge snapshot.recentBalls so HTTP polling fallback keeps the Ball-by-Ball
+    // feed up to date even when persistent WebSockets are unavailable.
+    const byKey = new Map<string, BallEventDTO>();
+    for (const b of baseCommentary) {
+      byKey.set(`${b.cycleNumber}:${b.seq}`, b);
+    }
+    for (const b of snapshot.recentBalls) {
+      const key = `${b.cycleNumber}:${b.seq}`;
+      const existing = byKey.get(key);
+      byKey.set(key, existing ? { ...existing, ...b, commentary: b.commentary ?? existing.commentary } : b);
+    }
+    const mergedCommentary = Array.from(byKey.values())
+      .sort((a, b) => b.seq - a.seq)
+      .slice(0, 60);
+
     set({
       snapshot,
+      commentary: mergedCommentary,
       lastCycleNumber: snapshot.match.cycleNumber,
-      lastSeq: Math.max(isNewCycle ? 0 : get().lastSeq, snapshot.match.lastSeq),
-      ...(isNewCycle ? { commentary: [], lastFlashEvent: null } : {}),
+      lastSeq: Math.max(isNewCycle ? 0 : state.lastSeq, snapshot.match.lastSeq),
+      ...(isNewCycle ? { lastFlashEvent: null } : {}),
     });
   },
 

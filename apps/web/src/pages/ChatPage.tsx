@@ -37,6 +37,7 @@ export function ChatPage() {
   const snapQuery = useQuery({
     queryKey: ['match-snapshot', matchId],
     queryFn: () => apiRequest<MatchSnapshotDTO>(`/api/matches/${matchId}`),
+    refetchInterval: connectionState === 'live' ? false : 4000,
   });
 
   const lastSeqRef = useRef(0);
@@ -45,6 +46,7 @@ export function ChatPage() {
   const chatQuery = useQuery({
     queryKey: ['match-chat', matchId],
     queryFn: () => apiRequest<ChatMessageDTO[]>(`/api/matches/${matchId}/chat?limit=60`),
+    refetchInterval: connectionState === 'live' ? false : 3500,
   });
 
   useEffect(() => {

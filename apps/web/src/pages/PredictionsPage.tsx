@@ -19,6 +19,7 @@ import type {
 import { apiRequest, ApiClientError } from '@/api/client';
 import { connectRawMatchWs } from '@/socket/live-ws';
 import { useAuthStore } from '@/store/auth.store';
+import { useMatchStore } from '@/store/match.store';
 import { StadiumBackdrop } from '@/components/broadcast/StadiumBackdrop';
 import { TopNav } from '@/components/layout/TopNav';
 import { Button } from '@/components/ui/button';
@@ -34,6 +35,7 @@ export function PredictionsPage() {
   const matchId = 'demo';
   const qc = useQueryClient();
   const user = useAuthStore((s) => s.user);
+  const connectionState = useMatchStore((s) => s.connectionState);
 
   const [selectedChoice, setSelectedChoice] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -42,6 +44,7 @@ export function PredictionsPage() {
   const snapQuery = useQuery({
     queryKey: ['match-snapshot', matchId],
     queryFn: () => apiRequest<MatchSnapshotDTO>(`/api/matches/${matchId}`),
+    refetchInterval: connectionState === 'live' ? false : 3500,
   });
 
   const lastSeqRef = useRef(0);
@@ -53,6 +56,7 @@ export function PredictionsPage() {
       apiRequest<{ window: OpenPredictionWindowDTO | null; myPredictions: PredictionRecordDTO[] }>(
         `/api/matches/${matchId}/predictions/active`
       ),
+    refetchInterval: connectionState === 'live' ? false : 3500,
   });
 
   // Live updates from raw WebSocket: over lock, settlement, points awarded, new ball
