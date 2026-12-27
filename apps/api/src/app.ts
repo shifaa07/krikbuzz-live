@@ -29,12 +29,20 @@ export function createApp(getIO: () => Server | null) {
     })
   );
 
-  app.use(
-    cors({
-      origin: allowedOrigins,
+  app.use((req, res, next) => {
+    const reqHost = req.headers.host || '';
+    const sameOrigins = reqHost ? [`https://${reqHost}`, `http://${reqHost}`] : [];
+    return cors({
+      origin: (origin, callback) => {
+        if (!origin || allowedOrigins.includes(origin) || sameOrigins.includes(origin)) {
+          callback(null, true);
+          return;
+        }
+        callback(null, false);
+      },
       credentials: true,
-    })
-  );
+    })(req, res, next);
+  });
 
   app.use(express.json({ limit: '100kb' }));
   app.use(cookieParser());
