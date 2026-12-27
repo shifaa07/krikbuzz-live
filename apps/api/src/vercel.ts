@@ -1,4 +1,4 @@
-import type { Request, Response } from 'express';
+import express from 'express';
 import { connectDatabase } from './config/db.js';
 import { initRedis } from './config/redis.js';
 import { createApp } from './app.js';
@@ -18,22 +18,24 @@ function ensureInitialized(): Promise<void> {
   return initPromise;
 }
 
+/**
+ * Vercel serverless Express entrypoint.
+ * Wraps `createApp(() => null)` with lazy cached DB/Redis initialization while
+ * keeping `src/server.ts` untouched for persistent hosts (Railway, Docker, local).
+ */
+const app = express();
 const expressApp = createApp(() => null);
 
-/**
- * Vercel serverless entrypoint wrapping the Express app without starting the
- * background simulator or calling `listen()`. Keeps `src/server.ts` intact for
- * persistent container hosts (Railway, Docker, and local development).
- */
-export default async function handler(req: Request, res: Response): Promise<void> {
+app.use(async (req, res, next) => {
   const urlPath = (req.url || '').split('?')[0];
   if (urlPath === '/api/health' || urlPath === '/api/ready') {
-    expressApp(req, res);
+    next();
     return;
   }
 
   try {
     await ensureInitialized();
+    next();
   } catch {
     res.status(503).json({
       ok: false,
@@ -42,8 +44,9 @@ export default async function handler(req: Request, res: Response): Promise<void
         message: 'Database connection is temporarily unavailable',
       },
     });
-    return;
   }
+});
 
-  expressApp(req, res);
-}
+app.use(expressApp);
+
+export default app;
