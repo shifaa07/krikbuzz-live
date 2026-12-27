@@ -34,13 +34,56 @@
       }
     },
     {
-      "source": "/assets/(.*)",
+      "source": "/matches/:matchId",
       "destination": {
-        "service": "web"
+        "service": "web",
+        "path": "/index.html"
       }
     },
     {
-      "source": "/((?!api/|ws$|socket\\.io/|assets/|.*\\.).*)",
+      "source": "/predictions",
+      "destination": {
+        "service": "web",
+        "path": "/index.html"
+      }
+    },
+    {
+      "source": "/leaderboard",
+      "destination": {
+        "service": "web",
+        "path": "/index.html"
+      }
+    },
+    {
+      "source": "/chat",
+      "destination": {
+        "service": "web",
+        "path": "/index.html"
+      }
+    },
+    {
+      "source": "/ask",
+      "destination": {
+        "service": "web",
+        "path": "/index.html"
+      }
+    },
+    {
+      "source": "/login",
+      "destination": {
+        "service": "web",
+        "path": "/index.html"
+      }
+    },
+    {
+      "source": "/register",
+      "destination": {
+        "service": "web",
+        "path": "/index.html"
+      }
+    },
+    {
+      "source": "/admin",
       "destination": {
         "service": "web",
         "path": "/index.html"
